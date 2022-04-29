@@ -10,6 +10,7 @@ use Nette\Http\FileUpload;
 use Nette\InvalidArgumentException;
 use Nette\SmartObject;
 use Nette\Utils\Image as NetteImage;
+use Nette\Utils\ImageException;
 use Nette\Utils\Strings;
 use Nette\Utils\UnknownImageFileException;
 
@@ -221,6 +222,8 @@ class ImageStorage
 				$_image = NetteImage::fromFile($file);
 			} catch (UnknownImageFileException $e) {
 				return new Image(false, '#', '#', 'Unknown type of file');
+			} catch (ImageException $e) {
+				return new Image(false, '#', '#', 'Can not find image');
 			}
 
 			if ($script->hasCrop() && !$isNoImage) {

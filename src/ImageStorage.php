@@ -174,7 +174,7 @@ class ImageStorage
 				return $this->getNoImage(true);
 			}
 
-			return new Image($this->friendly_url, $this->data_dir, $this->data_path, $identifier);
+			return new Image($this->friendly_url, $this->data_dir, $this->data_path, $identifier, $identifier);
 		}
 
 		preg_match('/(\d+)?x(\d+)?(crop(\d+)x(\d+)x(\d+)x(\d+))?/', $args[1], $matches);
@@ -191,6 +191,9 @@ class ImageStorage
 
 		$flag = $args[2] ?? $this->default_transform;
 		$quality = $args[3] ?? $this->quality;
+		$class = $args[4] ?? '';
+		$alt = $args[5] ?? '';
+		$itemprop = $args[6] ?? '';
 
 		if (!$identifier) {
 			$is_no_image = false;
@@ -212,6 +215,56 @@ class ImageStorage
 		$script->setQuality($quality);
 
 		$identifier = $script->getIdentifier();
+		$ext = strtolower(pathinfo($identifier, PATHINFO_EXTENSION));
+		$webpIdentifier = str_replace($ext, 'webp', $identifier);
+
+		if (!file_exists(implode('/', [$this->data_path, $webpIdentifier]))) {
+			if (!file_exists($file)) {
+				return new Image(false, '#', '#', 'Can not find image');
+			}
+
+			try {
+				$_image = NetteImage::fromFile($file);
+			} catch (UnknownImageFileException $e) {
+				return new Image(false, '#', '#', 'Unknown type of file');
+			} catch (ImageException $e) {
+				return new Image(false, '#', '#', 'Can not find image');
+			}
+
+			if ($script->hasCrop() && !$isNoImage) {
+				call_user_func_array([$_image, 'crop'], $script->crop);
+			}
+
+			if (strpos($flag, '+') !== false) {
+				$bits = 0;
+
+				foreach (explode('+', $flag) as $f) {
+					$bits = $this->_image_flags[$f] | $bits;
+				}
+
+				$flag = $bits;
+			} else {
+				$flag = $this->_image_flags[$flag];
+			}
+
+			$_image->resize($size[0], $size[1], $flag);
+
+			$ext = strtolower(pathinfo($webpIdentifier, PATHINFO_EXTENSION));
+			if($ext !== 'png') {
+				$_image->sharpen();
+			}
+
+			try {
+				$_image->save(
+					implode('/', [$this->data_path, $webpIdentifier]),
+					$quality,
+					\Nette\Utils\Image::WEBP
+				);
+			} catch (InvalidArgumentException $e) {
+				return $this->getNoImage(true);
+			}
+
+		}
 
 		if (!file_exists(implode('/', [$this->data_path, $identifier]))) {
 			if (!file_exists($file)) {
@@ -260,7 +313,7 @@ class ImageStorage
 
 		}
 
-		return new Image($this->friendly_url, $this->data_dir, $this->data_path, $identifier, ['script' => $script]);
+		return new Image($this->friendly_url, $this->data_dir, $this->data_path, $webpIdentifier, $identifier, ['script' => $script], $class, $alt, $itemprop);
 	}
 
 	/**
@@ -302,7 +355,7 @@ class ImageStorage
 		}
 
 		if ($return_image) {
-			return new Image($this->friendly_url, $this->data_dir, $this->data_path, $this->noimage_identifier);
+			return new Image($this->friendly_url, $this->data_dir, $this->data_path, $this->noimage_identifier, $this->noimage_identifier);
 		}
 
 		return [$script, $file];

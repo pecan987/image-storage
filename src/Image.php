@@ -30,15 +30,31 @@ class Image
 	/** @var bool */
 	private $friendly_url = false;
 
+	/** @var string */
+	public $fallbackIdentifier;
+
+	/** @var string|null */
+	public $class;
+
+	/** @var string|null */
+	public $itemprop;
+
+	/** @var string|null */
+	public $alt;
+
 	/**
 	 * @param mixed[] $props
 	 */
-	public function __construct(bool $friendly_url, string $data_dir, string $data_path, string $identifier, array $props = [])
+	public function __construct(bool $friendly_url, string $data_dir, string $data_path, string $identifier, string $fallbackIdentifier, array $props = [], ?string $class = null, ?string $alt = null, ?string $itemprop = null)
 	{
 		$this->data_dir = $data_dir;
 		$this->data_path = $data_path;
 		$this->identifier = $identifier;
 		$this->friendly_url = $friendly_url;
+		$this->fallbackIdentifier = $fallbackIdentifier;
+		$this->class = $class;
+		$this->itemprop = $itemprop;
+		$this->alt = $alt;
 
 		if (stripos($this->identifier, '/') === 0) {
 			$this->identifier = substr($this->identifier, 1);
@@ -75,9 +91,39 @@ class Image
 		return implode('/', [$this->data_dir, $this->identifier]);
 	}
 
+	public function createFallbackLink(): string
+	{
+		if ($this->friendly_url) {
+			return implode('/', [$this->data_dir, $this->getScript()->toQuery()]);
+		}
+
+		return implode('/', [$this->data_dir, $this->fallbackIdentifier]);
+	}
+
 	public function getScript(): ImageNameScript
 	{
 		return $this->script ?: ImageNameScript::fromIdentifier($this->identifier);
+	}
+
+	public function getClass(): ?string
+	{
+		return $this->class;
+	}
+
+	public function getAlt(): ?string
+	{
+		return $this->alt;
+	}
+
+	public function getItemprop(): ?string
+	{
+		return $this->itemprop;
+	}
+
+	public function getFallbackExt(): string
+	{
+		$ext = strtolower(pathinfo($this->fallbackIdentifier, PATHINFO_EXTENSION));
+		return $ext;
 	}
 
 }

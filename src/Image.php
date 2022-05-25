@@ -57,7 +57,7 @@ class Image
 		$this->alt = $alt;
 
 		if(!$this->fallbackIdentifier) {
-			$fallbackIdentifier = $identifier;
+			$this->fallbackIdentifier = $identifier;
 		}
 
 		if (stripos($this->identifier, '/') === 0) {

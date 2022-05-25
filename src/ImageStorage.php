@@ -235,7 +235,7 @@ class ImageStorage
 				call_user_func_array([$_image, 'crop'], $script->crop);
 			}
 
-			if (strpos($flag, '+') !== false) {
+			if (strpos((string)$flag, '+') !== false) {
 				$bits = 0;
 
 				foreach (explode('+', $flag) as $f) {
@@ -283,7 +283,7 @@ class ImageStorage
 				call_user_func_array([$_image, 'crop'], $script->crop);
 			}
 
-			if (strpos($flag, '+') !== false) {
+			if (strpos((string)$flag, '+') !== false) {
 				$bits = 0;
 
 				foreach (explode('+', $flag) as $f) {

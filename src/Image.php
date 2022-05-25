@@ -30,7 +30,7 @@ class Image
 	/** @var bool */
 	private $friendly_url = false;
 
-	/** @var string */
+	/** @var string|null */
 	public $fallbackIdentifier;
 
 	/** @var string|null */
@@ -45,7 +45,7 @@ class Image
 	/**
 	 * @param mixed[] $props
 	 */
-	public function __construct(bool $friendly_url, string $data_dir, string $data_path, string $identifier, string $fallbackIdentifier, array $props = [], ?string $class = null, ?string $alt = null, ?string $itemprop = null)
+	public function __construct(bool $friendly_url, string $data_dir, string $data_path, string $identifier, string $fallbackIdentifier = null, array $props = [], ?string $class = null, ?string $alt = null, ?string $itemprop = null)
 	{
 		$this->data_dir = $data_dir;
 		$this->data_path = $data_path;
@@ -55,6 +55,10 @@ class Image
 		$this->class = $class;
 		$this->itemprop = $itemprop;
 		$this->alt = $alt;
+
+		if(!$this->fallbackIdentifier) {
+			$fallbackIdentifier = $identifier;
+		}
 
 		if (stripos($this->identifier, '/') === 0) {
 			$this->identifier = substr($this->identifier, 1);

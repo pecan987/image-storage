@@ -235,7 +235,7 @@ class ImageStorage
 				call_user_func_array([$_image, 'crop'], $script->crop);
 			}
 
-			if (strpos((string)$flag, '+') !== false) {
+			if (strpos((string)$script->flag, '+') !== false) {
 				$bits = 0;
 
 				foreach (explode('+', $flag) as $f) {
@@ -244,7 +244,7 @@ class ImageStorage
 
 				$flag = $bits;
 			} else {
-				$flag = $this->_image_flags[$flag];
+				$flag = $this->_image_flags[$script->flag];
 			}
 
 			$_image->resize($size[0], $size[1], $flag);
@@ -283,7 +283,7 @@ class ImageStorage
 				call_user_func_array([$_image, 'crop'], $script->crop);
 			}
 
-			if (strpos((string)$flag, '+') !== false) {
+			if (strpos((string)$script->flag, '+') !== false) {
 				$bits = 0;
 
 				foreach (explode('+', $flag) as $f) {
@@ -292,7 +292,7 @@ class ImageStorage
 
 				$flag = $bits;
 			} else {
-				$flag = $this->_image_flags[$flag];
+				$flag = $this->_image_flags[$script->flag];
 			}
 
 			$_image->resize($size[0], $size[1], $flag);

@@ -194,6 +194,7 @@ class ImageStorage
 		$class = $args[4] ?? '';
 		$alt = $args[5] ?? '';
 		$itemprop = $args[6] ?? '';
+		$loading = $args[7] ?? 'auto';
 
 		if (!$identifier) {
 			$is_no_image = false;
@@ -313,7 +314,7 @@ class ImageStorage
 
 		}
 
-		return new Image($this->friendly_url, $this->data_dir, $this->data_path, $webpIdentifier, $identifier, ['script' => $script], $class, $alt, $itemprop);
+		return new Image($this->friendly_url, $this->data_dir, $this->data_path, $webpIdentifier, $identifier, ['script' => $script], $class, $alt, $itemprop, $loading);
 	}
 
 	/**

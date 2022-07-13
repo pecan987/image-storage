@@ -39,13 +39,16 @@ class Image
 	/** @var string|null */
 	public $itemprop;
 
-	/** @var string|null */
-	public $alt;
+    /** @var string|null */
+    public $alt;
+
+    /** @var string|null */
+    public $loading;
 
 	/**
 	 * @param mixed[] $props
 	 */
-	public function __construct(bool $friendly_url, string $data_dir, string $data_path, string $identifier, string $fallbackIdentifier = null, array $props = [], ?string $class = null, ?string $alt = null, ?string $itemprop = null)
+	public function __construct(bool $friendly_url, string $data_dir, string $data_path, string $identifier, string $fallbackIdentifier = null, array $props = [], ?string $class = null, ?string $alt = null, ?string $itemprop = null, ?string $loading = null)
 	{
 		$this->data_dir = $data_dir;
 		$this->data_path = $data_path;
@@ -55,6 +58,7 @@ class Image
 		$this->class = $class;
 		$this->itemprop = $itemprop;
 		$this->alt = $alt;
+		$this->loading = $loading;
 
 		if(!$this->fallbackIdentifier) {
 			$this->fallbackIdentifier = $identifier;
@@ -123,6 +127,11 @@ class Image
 	{
 		return $this->itemprop;
 	}
+
+    public function getLoading(): ?string
+    {
+        return $this->loading;
+    }
 
 	public function getFallbackExt(): string
 	{

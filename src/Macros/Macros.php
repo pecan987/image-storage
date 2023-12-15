@@ -32,7 +32,7 @@ class Macros extends Latte\Macros\MacroSet
 
 	public function tagImgAbs(MacroNode $node, PhpWriter $writer): string
 	{
-		return $writer->write('$_img = $imageStorage->fromIdentifier(%node.array); echo "<img src=\"" . $baseUrl . "/" . $_img->createLink() . "\">";');
+		return $writer->write('$_img = $imageStorage->fromIdentifier(%node.array); echo "<picture class=\"".$_img->getClass()."\" itemprop=\"".$_img->getItemprop()."\"><source srcset=\"" . $baseUrl . "/" . $_img->createLink()."\" type=\"image/webp\"><source srcset=\"" . $baseUrl . "/" . $_img->createFallbackLink()."\" type=\"image/".$_img->getFallbackExt()."\"><img title=\"".$_img->getAlt()."\" alt=\"".$_img->getAlt()."\" src=\"" . $baseUrl . "/" . $_img->createFallbackLink() . "\" class=\"".$_img->getClass()."\" itemprop=\"".$_img->getItemprop()."\" loading=\"".$_img->getLoading()."\"></picture>";');
 	}
 
 

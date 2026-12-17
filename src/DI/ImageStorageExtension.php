@@ -2,11 +2,13 @@
 
 namespace Contributte\ImageStorage\DI;
 
+use Contributte\ImageStorage\Command\WebpCommand;
 use Contributte\ImageStorage\ImageStorage;
 use Nette;
 use Nette\DI\CompilerExtension;
 use Nette\Schema\Expect;
 use Nette\Schema\Schema;
+use Symfony\Component\Console\Command\Command;
 
 class ImageStorageExtension extends CompilerExtension
 {
@@ -33,6 +35,11 @@ class ImageStorageExtension extends CompilerExtension
 			->setType(ImageStorage::class)
 			->setFactory(ImageStorage::class)
 			->setArguments($config);
+
+		if (class_exists(Command::class)) {
+			$builder->addDefinition($this->prefix('webpCommand'))
+				->setFactory(WebpCommand::class, [$config['data_path'], $config['quality']]);
+		}
 	}
 
 

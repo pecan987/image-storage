@@ -57,3 +57,20 @@ $ composer require contributte/image-storage
 
 Thank you for testing, reporting and contributing.
 
+## Image tag, alt and WebP
+
+`{img $path, '300x300', 'fit', null, 'css-class', $alt, 'image', 'lazy'}`: the arguments after the quality are class, alt,
+itemprop and loading. They are escaped, and the alt is always printed.
+
+Every new JPG or PNG thumbnail gets a WebP copy named `<thumbnail>.webp`. `{img}`, `n:img` and `{imgLink}` use it as soon
+as it exists, otherwise they print the thumbnail itself, so no page waits for a conversion. `{imgAbs}`, `{imgLinkAbs}` and
+`ImageStorage::fromIdentifier()` keep JPG and PNG: use them for e-mails and feeds.
+
+Copies for thumbnails that already exist:
+
+```
+php bin/console image-storage:webp --dry-run
+php bin/console image-storage:webp
+```
+
+It can be stopped and started again, and it stops by itself when the disk has less than 2 GB free (`--min-free`, in MB).

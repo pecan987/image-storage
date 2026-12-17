@@ -90,7 +90,12 @@ class ImageStorage
 		}
 
 		foreach (new DirectoryIterator($dir) as $file_info) {
-			if (preg_match($pattern, $file_info->getFilename())) {
+			$name = $file_info->getFilename();
+			if (WebpVariant::isThumbnail(substr($name, 0, -strlen(WebpVariant::SUFFIX)))) {
+				$name = substr($name, 0, -strlen(WebpVariant::SUFFIX));
+			}
+
+			if (preg_match($pattern, $name)) {
 				unlink($file_info->getPathname());
 			}
 		}
@@ -240,9 +245,28 @@ class ImageStorage
 				implode('/', [$this->data_path, $identifier]),
 				$quality
 			);
+
+			// Overwrites the copy of a deleted thumbnail of the same name, too.
+			WebpVariant::create(implode('/', [$this->data_path, $identifier]), (int) $quality);
 		}
 
 		return new Image($this->friendly_url, $this->data_dir, $this->data_path, $identifier, ['script' => $script]);
+	}
+
+	/**
+	 * For pages: the WebP copy when it is ready, otherwise the thumbnail itself. E-mails and feeds use fromIdentifier().
+	 *
+	 * @param mixed $args
+	 */
+	public function forWeb($args): Image
+	{
+		$image = $this->fromIdentifier($args);
+
+		if ($this->friendly_url || !WebpVariant::isThumbnail($image->identifier) || !WebpVariant::exists($image->getPath())) {
+			return $image;
+		}
+
+		return new Image(false, $this->data_dir, $this->data_path, $image->identifier . WebpVariant::SUFFIX);
 	}
 
 	/**
